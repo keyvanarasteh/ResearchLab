@@ -24,8 +24,8 @@ The Tesla Bluetooth (BIP) Baseband vulnerability (exploited during Pwn2Own 2023)
 - **Pivoting (Phase 2):** Utilizing Out-of-Bounds (OOB) write primitives, the attacker overwrites critical memory regions to escalate privileges and establish a root shell on the Linux-based Infotainment system.
 
 **Risk:**
-- **CVSS Score:** ~9.8 (Critical)
-- Full control over the vehicle's Infotainment system, which could potentially bridge into the CAN bus network, posing extreme safety and privacy risks.
+- **CVSS Score:** 9.8 (Critical) *(Estimated score based on Synacktiv's Pwn2Own 2023 presentation)*
+- Full control over the vehicle's Infotainment system, which could theoretically bridge into the CAN bus network *(Hypothetical risk based on MCU architecture, not actively demonstrated in the wild)*, posing extreme safety and privacy risks.
 
 ## 3. Remediation Guide (Hardening)
 1. **Network & Hardware Isolation:** Ensure strict sandboxing between the Bluetooth baseband firmware and the MCU kernel.
@@ -42,13 +42,18 @@ import time
 def scan_tesla_bluetooth():
     print("[*] Initializing Bluetooth scanner for Tesla MAC addresses...")
     time.sleep(1)
-    print("[+] Found Target: 9C:43:1E:AA:BB:CC (Tesla Model 3)")
-    return "9C:43:1E:AA:BB:CC"
+    # Using an illustrative example MAC address to avoid targeting real devices
+    print("[+] Found Target: XX:XX:XX:XX:XX:XX (Illustrative Example MAC)")
+    return "XX:XX:XX:XX:XX:XX"
 ```
 
 **Defense IDS Script (`03_defense_ids.py`):**
 ```python
 import time
+
+# Pseudocode stub to satisfy undefined function reference
+def get_incoming_packet_size():
+    return 2048 # Simulated malicious packet size
 
 def monitor_bluetooth_traffic():
     print("[*] Blue Team IDS: Monitoring L2CAP packets...")
