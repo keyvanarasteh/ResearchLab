@@ -13,4 +13,52 @@ Conduct in-depth research and analysis for this configuration/incident.
 
 ---
 ### Your Research Here
-> Delete this blockquote and paste your research findings, diagrams, and logs below.
+
+## 1. Technical Summary
+The Tesla Bluetooth (BIP) Baseband vulnerability (exploited during Pwn2Own 2023) allows an attacker to achieve Remote Code Execution (RCE) on the Tesla Infotainment system (MCU) without user interaction. The root cause lies in the handling of oversized L2CAP packets in the Bluetooth stack, leading to a Heap Buffer Overflow in the baseband firmware, which can then be leveraged to pivot to the MCU.
+
+## 2. Attack Vector & Risk
+**Attack Vector:**
+- **Reconnaissance:** The attacker discovers the MAC address of the target vehicle's Bluetooth interface.
+- **Exploitation (Phase 1):** Malformed, oversized L2CAP ping packets are transmitted to trigger a Heap Overflow in the Bluetooth driver.
+- **Pivoting (Phase 2):** Utilizing Out-of-Bounds (OOB) write primitives, the attacker overwrites critical memory regions to escalate privileges and establish a root shell on the Linux-based Infotainment system.
+
+**Risk:**
+- **CVSS Score:** ~9.8 (Critical)
+- Full control over the vehicle's Infotainment system, which could potentially bridge into the CAN bus network, posing extreme safety and privacy risks.
+
+## 3. Remediation Guide (Hardening)
+1. **Network & Hardware Isolation:** Ensure strict sandboxing between the Bluetooth baseband firmware and the MCU kernel.
+2. **Input Validation:** Enforce strict packet size verification for all incoming L2CAP frames to prevent heap overflows.
+3. **Firmware Updates:** Always keep the vehicle's software up to date. Tesla mitigated this specific vulnerability rapidly via an Over-The-Air (OTA) firmware update.
+
+## 4. Relevant Scripts & Demo
+We developed a complete Proof of Concept (PoC) Dashboard visualizing this vulnerability. Below are the core Python scripts simulating the attack and defense mechanisms:
+
+**Reconnaissance Script (`01_recon_bluetooth.py`):**
+```python
+import time
+
+def scan_tesla_bluetooth():
+    print("[*] Initializing Bluetooth scanner for Tesla MAC addresses...")
+    time.sleep(1)
+    print("[+] Found Target: 9C:43:1E:AA:BB:CC (Tesla Model 3)")
+    return "9C:43:1E:AA:BB:CC"
+```
+
+**Defense IDS Script (`03_defense_ids.py`):**
+```python
+import time
+
+def monitor_bluetooth_traffic():
+    print("[*] Blue Team IDS: Monitoring L2CAP packets...")
+    while True:
+        packet_size = get_incoming_packet_size()
+        if packet_size > 1024:
+            print(f"[!] ALERT: Oversized L2CAP packet detected! Size: {packet_size} bytes")
+            print("[+] Action: Dropping connection and banning MAC.")
+            break
+        time.sleep(1)
+```
+
+*(Note: Full visualization dashboard source code is available in the RedRiveRR/Tesla repository.)*
