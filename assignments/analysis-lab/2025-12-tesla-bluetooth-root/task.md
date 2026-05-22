@@ -27,6 +27,28 @@ The Tesla Bluetooth (BIP) Baseband vulnerability (exploited during Pwn2Own 2023)
 - **CVSS Score:** 9.8 (Critical) *(Estimated score based on Synacktiv's Pwn2Own 2023 presentation)*
 - Full control over the vehicle's Infotainment system, which could theoretically bridge into the CAN bus network *(Hypothetical risk based on MCU architecture, not actively demonstrated in the wild)*, posing extreme safety and privacy risks.
 
+### Attack & Defense Sequence Flow
+```mermaid
+sequenceDiagram
+    participant Attacker (Red Team)
+    participant Bluetooth Baseband
+    participant MCU (Infotainment)
+    participant IDS (Blue Team)
+
+    Attacker (Red Team)->>Bluetooth Baseband: 1. Recon: Discover MAC Address
+    Attacker (Red Team)->>Bluetooth Baseband: 2. Transmit Malformed L2CAP Ping
+    
+    alt Defense Active
+        IDS (Blue Team)->>Bluetooth Baseband: Intercept L2CAP Packet
+        IDS (Blue Team)-->>IDS (Blue Team): Analyze Packet Size (>1024 bytes)
+        IDS (Blue Team)-xAttacker (Red Team): Drop Connection & Ban MAC
+    else No Defense
+        Bluetooth Baseband-->>Bluetooth Baseband: 3. Heap Buffer Overflow occurs
+        Bluetooth Baseband->>MCU (Infotainment): 4. Pivot via Out-of-Bounds Write
+        MCU (Infotainment)-->>Attacker (Red Team): 5. Reverse Shell / Root Access Granted
+    end
+```
+
 ## 3. Remediation Guide (Hardening)
 1. **Network & Hardware Isolation:** Ensure strict sandboxing between the Bluetooth baseband firmware and the MCU kernel.
 2. **Input Validation:** Enforce strict packet size verification for all incoming L2CAP frames to prevent heap overflows.
